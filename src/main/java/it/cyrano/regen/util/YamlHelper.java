@@ -19,13 +19,14 @@ package it.cyrano.regen.util;
 
 import com.esotericsoftware.yamlbeans.YamlReader;
 import com.esotericsoftware.yamlbeans.scalar.ScalarSerializer;
-import it.cyrano.regen.data.*;
-import org.mustangproject.DirectDebit;
 
 import java.io.IOException;
+import java.io.Reader;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.HashMap;
+import java.util.Map;
 
 public class YamlHelper {
     private static class BigNumSerializer implements ScalarSerializer<BigDecimal> {
@@ -42,14 +43,21 @@ public class YamlHelper {
 
     public static <T> T read(String filename, Class<T> what) throws IOException {
         try (var rdr = Files.newBufferedReader(Paths.get(filename))) {
-            var reader = new YamlReader(rdr);
-            reader.getConfig().setClassTag("BankDetails", BankDetails.class);
-            reader.getConfig().setClassTag("Contact", Contact.class);
-            reader.getConfig().setClassTag("DebitDetail", DirectDebit.class);
-            reader.getConfig().setClassTag("Product", Product.class);
-            reader.getConfig().setClassTag("SchemeId", SchemeId.class);
-            reader.getConfig().setScalarSerializer(BigDecimal.class, new BigNumSerializer());
-            return reader.read(what);
+            return getYamlReader(rdr).read(what);
         }
     }
+
+    public static <T> Map<String,T> readMap(String filename, Class<T> what) throws IOException {
+        try (var rdr = Files.newBufferedReader(Paths.get(filename))) {
+            return getYamlReader(rdr).read(HashMap.class, what);
+        }
+    }
+
+    public static YamlReader getYamlReader(Reader reader) {
+        var yamlReader = new YamlReader(reader);
+        yamlReader.getConfig().setScalarSerializer(BigDecimal.class, new BigNumSerializer());
+        return yamlReader;
+    }
+
+    private YamlHelper() {}
 }

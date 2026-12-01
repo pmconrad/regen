@@ -28,6 +28,7 @@ import org.mustangproject.Item;
 import org.mustangproject.ZUGFeRD.*;
 import picocli.CommandLine;
 
+import javax.xml.XMLConstants;
 import javax.xml.transform.TransformerException;
 import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.stream.StreamResult;
@@ -41,6 +42,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.FileAttribute;
+import java.nio.file.attribute.PosixFilePermission;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
@@ -52,7 +56,8 @@ import java.util.concurrent.Callable;
                      mixinStandardHelpOptions = true, versionProvider = MyVersionProvider.class)
 @Slf4j
 public class NewInvoice implements Callable<Integer> {
-    static final SimpleDateFormat YMD = new SimpleDateFormat("yyyy-MM-dd");
+    private static final FileAttribute<Set<PosixFilePermission>> RW_USER = PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------"));
+    private final SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 
     static class Due {
         @CommandLine.Option(names = { "-pu", "--payable-until" }, description = "Due date")
@@ -143,6 +148,7 @@ public class NewInvoice implements Callable<Integer> {
     String generator;
 
     @Override
+    @SuppressWarnings("java:S106")
     public Integer call() throws IOException, ParseException, TransformerException {
         var products = loadProducts();
         var invoice = generateInvoice(products);
@@ -152,16 +158,7 @@ public class NewInvoice implements Callable<Integer> {
     }
 
     Map<String, Product> loadProducts() throws IOException {
-        Map<String, Product> entries = new HashMap<>();
-        YamlHelper.read(productsFile, HashMap.class)
-                  .forEach((k,v) -> {
-                      if (v instanceof Product p && k instanceof String s) {
-                          entries.put(s, p);
-                      } else {
-                          log.warn("Ignoring wrong type for product {}", k);
-                      }
-                });
-        return entries;
+        return YamlHelper.readMap(productsFile, Product.class);
     }
 
     Invoice generateInvoice(Map<String, Product> products) throws IOException, ParseException {
@@ -188,25 +185,25 @@ public class NewInvoice implements Callable<Integer> {
             if (product == null) {
                 throw new IllegalArgumentException("Unknown product ID in item: " + item.product);
             }
-            var _item = new Item();
-            _item.setProduct(product.get());
+            var invoiceItem = new Item();
+            invoiceItem.setProduct(product.get());
             if (item.price != null && item.price.net != null) {
-                _item.setPrice(item.price.net);
+                invoiceItem.setPrice(item.price.net);
             } else if (item.price != null && item.price.gross != null) {
-                _item.setGrossPrice(item.price.gross);
+                invoiceItem.setGrossPrice(item.price.gross);
             } else if (product.getNetPricePerUnit() != null) {
-                _item.setPrice(product.getNetPricePerUnit());
+                invoiceItem.setPrice(product.getNetPricePerUnit());
             } else if (product.getGrossPricePerUnit() != null) {
-                _item.setGrossPrice(product.getGrossPricePerUnit());
+                invoiceItem.setGrossPrice(product.getGrossPricePerUnit());
             }
-            _item.setQuantity(item.quantity);
-            invoice.addItem(_item);
+            invoiceItem.setQuantity(item.quantity);
+            invoice.addItem(invoiceItem);
         }
         return invoice;
     }
 
     String generateInvoiceNumber() {
-        return YMD.format(toDate(invoiceDate));
+        return dateFormat.format(toDate(invoiceDate));
     }
 
     Date toDate(LocalDate date) {
@@ -219,38 +216,38 @@ public class NewInvoice implements Callable<Integer> {
         Calendar end;
         switch (delivered.length()) {
             case 10:
-                invoice.setDeliveryDate(YMD.parse(delivered));
+                invoice.setDeliveryDate(dateFormat.parse(delivered));
                 return;
             case 4:
                 start = new GregorianCalendar();
-                start.setTime(YMD.parse(delivered + "-01-01"));
+                start.setTime(dateFormat.parse(delivered + "-01-01"));
                 end = new GregorianCalendar();
                 end.setTime(start.getTime());
                 end.add(Calendar.YEAR, 1);
                 break;
             case 7:
                 start = new GregorianCalendar();
-                start.setTime(YMD.parse(delivered + "-01"));
+                start.setTime(dateFormat.parse(delivered + "-01"));
                 end = new GregorianCalendar();
                 end.setTime(start.getTime());
                 end.add(Calendar.MONTH, 1);
                 break;
             case 17:
                 start = new GregorianCalendar();
-                start.setTime(YMD.parse(delivered.substring(0, 7) + "-01"));
+                start.setTime(dateFormat.parse(delivered.substring(0, 7) + "-01"));
                 end = new GregorianCalendar();
-                end.setTime(YMD.parse(delivered.substring(10) + "-01"));
+                end.setTime(dateFormat.parse(delivered.substring(10) + "-01"));
                 end.add(Calendar.MONTH, 1);
                 break;
             case 23:
                 start = new GregorianCalendar();
-                start.setTime(YMD.parse(delivered.substring(0, 10)));
+                start.setTime(dateFormat.parse(delivered.substring(0, 10)));
                 end = new GregorianCalendar();
-                end.setTime(YMD.parse(delivered.substring(13)));
+                end.setTime(dateFormat.parse(delivered.substring(13)));
                 end.add(Calendar.DAY_OF_MONTH, 1);
                 break;
             default:
-                throw new IllegalArgumentException("Bad delivery date");
+                throw new IllegalArgumentException("Bad delivery date, use YYYY or YYYY-MM or YYYY-MM-DD or YYYY-MM...YYYY-MM or YYYY-MM-DD...YYYY-MM-DD");
         }
         end.add(Calendar.MILLISECOND, -1);
         invoice.setDetailedDeliveryPeriod(start.getTime(), end.getTime());
@@ -291,9 +288,10 @@ public class NewInvoice implements Callable<Integer> {
         return zf2p.getXML();
     }
 
+    @SuppressWarnings("java:S106")
     Path generatePdf(byte[] invoice) throws IOException {
         var process = Runtime.getRuntime().exec(new String[] { generator });
-        var tempPdf = Files.createTempFile("invoice-", ".pdf");
+        var tempPdf = Files.createTempFile("invoice-", ".pdf", RW_USER);
         try {
             process.getOutputStream().write(invoice);
             process.getOutputStream().close();
@@ -330,7 +328,12 @@ public class NewInvoice implements Callable<Integer> {
 
     byte[] transform(byte[] xml) throws TransformerException, IOException {
         var xslt = new StreamSource(new File(stylesheet));
-        var transformer = TransformerFactory.newInstance().newTransformer(xslt);
+        var transformerFactory = TransformerFactory.newDefaultInstance();
+        transformerFactory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+        transformerFactory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+        transformerFactory.setAttribute(XMLConstants.ACCESS_EXTERNAL_STYLESHEET, "");
+        transformerFactory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
+        var transformer = transformerFactory.newTransformer(xslt);
         try (var os = new ByteArrayOutputStream()) {
             var result = new StreamResult(os);
             transformer.transform(new StreamSource(new ByteArrayInputStream(xml)), result);

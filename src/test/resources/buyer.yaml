@@ -1,5 +1,4 @@
 contact:
-  !Contact
   name: Willi Wunder
   street: Dresdner Str. 36
   ZIP: 67663
@@ -11,7 +10,6 @@ contact:
 ID: ww
 #eMail: invoice@example.com
 uriUniversalCommunicationId: # mutually exclusive with email
-  !SchemeId
   scheme: 3
   id: z
 name: Wunder Ltd.
@@ -24,6 +22,5 @@ location: Neu-Isenburg
 taxID: 123-123-0
 VATID: DE1231230
 debitDetails:
-  - !DebitDetail
-    IBAN: DE00200400600815471112
+  - IBAN: DE00200400600815471112
     mandate: test
