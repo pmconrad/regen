@@ -88,7 +88,7 @@ public class NewInvoice implements Callable<Integer> {
         @CommandLine.Option(names = { "-at", "--attachment-type" }, description = "Attachment mime type")
         String mimeType;
 
-        @CommandLine.Option(names = { "-ar", "--attachment-relation" }, defaultValue = "Alternative",
+        @CommandLine.Option(names = { "-ar", "--attachment-relation" }, defaultValue = "Supplement",
                             description = "Attachment relation")
         String relation;
     }

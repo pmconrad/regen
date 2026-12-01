@@ -2,6 +2,8 @@
 
 ## 0.2.0
 
+* Default attachment type is now "Supplement"
+
 ### Changes to YAML file contents!!!
 
 * BREAKING `buyer.yaml`: "uriUniversalCommunication" -> "uriUniversalCommunicationId"
