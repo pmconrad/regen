@@ -41,7 +41,7 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>17</maven.compiler.release>
-        <mustang.version>2.12.0</mustang.version>
+        <mustang.version>2.26.0</mustang.version>
         <lombok.version>1.18.48</lombok.version>
         <picocli.version>4.7.7</picocli.version>
         <yamlbeans.version>1.17</yamlbeans.version>

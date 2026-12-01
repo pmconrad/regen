@@ -1,4 +1,4 @@
-/* (C) 2024 Peter Conrad <conrad@quisquis.de>
+/* (C) 2026 Peter Conrad <conrad@quisquis.de>
  *
  * This file is part of ReGen.
  *
@@ -19,11 +19,15 @@ package it.cyrano.regen.data;
 
 import lombok.Getter;
 import lombok.Setter;
-import org.mustangproject.ZUGFeRD.IZUGFeRDTradeSettlementDebit;
+import org.mustangproject.LegalOrganisation;
 
 @Getter
 @Setter
-public class DebitDetail implements IZUGFeRDTradeSettlementDebit {
-    private String IBAN;
-    private String mandate;
+public class LegalOrganization {
+    private SchemeId schemedId;
+    private String tradingBusinessName;
+
+    public LegalOrganisation get() {
+        return new LegalOrganisation(schemedId == null ? null : schemedId.get(), tradingBusinessName);
+    }
 }

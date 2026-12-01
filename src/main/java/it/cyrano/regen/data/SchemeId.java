@@ -1,4 +1,4 @@
-/* (C) 2024 Peter Conrad <conrad@quisquis.de>
+/* (C) 2024,2026 Peter Conrad <conrad@quisquis.de>
  *
  * This file is part of ReGen.
  *
@@ -19,7 +19,6 @@ package it.cyrano.regen.data;
 
 import lombok.Getter;
 import lombok.Setter;
-import org.mustangproject.LegalOrganisation;
 import org.mustangproject.SchemedID;
 
 @Getter
@@ -30,9 +29,5 @@ public class SchemeId {
 
     public SchemedID get() {
         return new SchemedID(scheme, id);
-    }
-
-    public LegalOrganisation getOrg() {
-        return new LegalOrganisation(id, scheme);
     }
 }

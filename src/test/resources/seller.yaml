@@ -14,9 +14,11 @@ globalID:
   scheme: 1
   id: x
 legalOrganisation:
-  !SchemeId
-  scheme: 2
-  id: y
+  schemedId:
+    !SchemeId
+    scheme: 2
+    id: y
+  tradingBusinessName: Wundervoll GmbH
 #uriUniversalCommunication: # mutually exclusive with email
 #  !SchemeId
 #  scheme: 3

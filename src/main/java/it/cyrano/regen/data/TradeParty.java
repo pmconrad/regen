@@ -1,4 +1,4 @@
-/* (C) 2024 Peter Conrad <conrad@quisquis.de>
+/* (C) 2024,2026 Peter Conrad <conrad@quisquis.de>
  *
  * This file is part of ReGen.
  *
@@ -19,6 +19,7 @@ package it.cyrano.regen.data;
 
 import lombok.Getter;
 import lombok.Setter;
+import org.mustangproject.DirectDebit;
 
 import java.util.List;
 
@@ -27,7 +28,7 @@ import java.util.List;
 public class TradeParty {
     private String ID;
     private SchemeId globalID;
-    private SchemeId legalOrganisation;
+    private LegalOrganization legalOrganisation;
     private String name;
     private Contact contact;
     private String eMail;
@@ -40,14 +41,14 @@ public class TradeParty {
     private String taxID;
     private String VATID;
     private List<BankDetails> banks;
-    private List<DebitDetail> debitDetails;
-    private SchemeId uriUniversalCommunication;
+    private List<DirectDebit> debitDetails;
+    private SchemeId uriUniversalCommunicationId;
 
     public org.mustangproject.TradeParty get() {
         var party = new org.mustangproject.TradeParty();
         party.setID(ID);
         if (globalID != null) { party.addGlobalID(globalID.get()); }
-        if (legalOrganisation != null) { party.setLegalOrganisation(legalOrganisation.getOrg()); }
+        if (legalOrganisation != null) { party.setLegalOrganisation(legalOrganisation.get()); }
         party.setName(name);
         if (contact != null) { party.setContact(contact.get()); }
         party.setEmail(eMail);
@@ -59,7 +60,7 @@ public class TradeParty {
         party.setLocation(location);
         if (taxID != null) { party.addTaxID(taxID); }
         if (VATID != null) { party.addVATID(VATID); }
-        if (uriUniversalCommunication != null) { party.addUriUniversalCommunicationID(uriUniversalCommunication.get()); }
+        if (uriUniversalCommunicationId != null) { party.addUriUniversalCommunicationID(uriUniversalCommunicationId.get()); }
         if (banks != null) { banks.stream().map(BankDetails::get).forEach(party::addBankDetails); }
         if (debitDetails != null) { debitDetails.forEach(party::addDebitDetails); }
         return party;

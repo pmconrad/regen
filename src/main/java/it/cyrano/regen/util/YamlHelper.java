@@ -1,4 +1,4 @@
-/* (C) 2024 Peter Conrad <conrad@quisquis.de>
+/* (C) 2024,2026 Peter Conrad <conrad@quisquis.de>
  *
  * This file is part of ReGen.
  *
@@ -20,6 +20,7 @@ package it.cyrano.regen.util;
 import com.esotericsoftware.yamlbeans.YamlReader;
 import com.esotericsoftware.yamlbeans.scalar.ScalarSerializer;
 import it.cyrano.regen.data.*;
+import org.mustangproject.DirectDebit;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -44,7 +45,7 @@ public class YamlHelper {
             var reader = new YamlReader(rdr);
             reader.getConfig().setClassTag("BankDetails", BankDetails.class);
             reader.getConfig().setClassTag("Contact", Contact.class);
-            reader.getConfig().setClassTag("DebitDetail", DebitDetail.class);
+            reader.getConfig().setClassTag("DebitDetail", DirectDebit.class);
             reader.getConfig().setClassTag("Product", Product.class);
             reader.getConfig().setClassTag("SchemeId", SchemeId.class);
             reader.getConfig().setScalarSerializer(BigDecimal.class, new BigNumSerializer());

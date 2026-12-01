@@ -10,7 +10,7 @@ contact:
   phone: +49-6102-555723511
 ID: ww
 #eMail: invoice@example.com
-uriUniversalCommunication: # mutually exclusive with email
+uriUniversalCommunicationId: # mutually exclusive with email
   !SchemeId
   scheme: 3
   id: z

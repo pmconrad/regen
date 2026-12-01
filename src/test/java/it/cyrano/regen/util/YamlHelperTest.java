@@ -1,4 +1,4 @@
-/* (C) 2024 Peter Conrad <conrad@quisquis.de>
+/* (C) 2024,2026 Peter Conrad <conrad@quisquis.de>
  *
  * This file is part of ReGen.
  *
@@ -36,8 +36,10 @@ public class YamlHelperTest {
         assertEquals("1", seller.getGlobalIDScheme());
         assertEquals("x", seller.getGlobalID());
         assertNotNull(seller.getLegalOrganisation());
-        assertEquals("2", seller.getLegalOrganisation().getSchemeID());
-        assertEquals("y", seller.getLegalOrganisation().getID());
+        assertNotNull(seller.getLegalOrganisation().getSchemedID());
+        assertEquals("2", seller.getLegalOrganisation().getSchemedID().getScheme());
+        assertEquals("y", seller.getLegalOrganisation().getSchemedID().getID());
+        assertEquals("Wundervoll GmbH", seller.getLegalOrganisation().getTradingBusinessName());
         assertEquals("EM", seller.getUriUniversalCommunicationIDScheme());
         assertEquals("wunder@example.com", seller.getUriUniversalCommunicationID());
         assertEquals("Wunder Ltd.", seller.getName());
@@ -127,7 +129,7 @@ public class YamlHelperTest {
         assertEquals("0815", prod.getSellerAssignedID());
         assertEquals(BigDecimal.valueOf(0), prod.getVATPercent());
         assertEquals("AE", prod.getTaxCategoryCode());
-        assertEquals("Reverse Charge", prod.getTaxExemptionReason());
+        assertEquals("Reverse charge", prod.getTaxExemptionReason());
         assertTrue(prod.isReverseCharge());
         assertFalse(prod.isIntraCommunitySupply());
         assertEquals(new BigDecimal("11.25"), _prod.getNetPricePerUnit());
