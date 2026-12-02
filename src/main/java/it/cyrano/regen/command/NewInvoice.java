@@ -1,4 +1,4 @@
-/* (C) 2024 Peter Conrad <conrad@quisquis.de>
+/* (C) 2024,2026 Peter Conrad <conrad@quisquis.de>
  *
  * This file is part of ReGen.
  *
@@ -21,7 +21,9 @@ import it.cyrano.regen.MyVersionProvider;
 import it.cyrano.regen.data.Product;
 import it.cyrano.regen.data.TradeParty;
 import it.cyrano.regen.util.YamlHelper;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.pdfbox.multipdf.PDFMergerUtility;
 import org.mustangproject.FileAttachment;
 import org.mustangproject.Invoice;
 import org.mustangproject.Item;
@@ -33,10 +35,7 @@ import javax.xml.transform.TransformerException;
 import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.stream.StreamResult;
 import javax.xml.transform.stream.StreamSource;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.IOException;
+import java.io.*;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -87,6 +86,7 @@ public class NewInvoice implements Callable<Integer> {
     }
 
     static class Attachment {
+        @Getter
         @CommandLine.Option(names = { "-a", "--attach" }, description = "Attachment filename", required = true)
         String filename;
 
@@ -96,6 +96,10 @@ public class NewInvoice implements Callable<Integer> {
         @CommandLine.Option(names = { "-ar", "--attachment-relation" }, defaultValue = "Supplement",
                             description = "Attachment relation")
         String relation;
+
+        @CommandLine.Option(names = { "-A", "--attach-as-pdf" }, description = "Also append the attachment to the invoice PDF instead of only embedding it")
+        boolean attachAsPdf;
+
     }
 
     @CommandLine.Option(names = { "-C", "--currency" }, defaultValue = "EUR",
@@ -259,6 +263,8 @@ public class NewInvoice implements Callable<Integer> {
             xml = transform(xml);
         }
         var pdf = generatePdf(xml);
+        var attachmentsToAppend = attachments.stream().filter(a -> a.attachAsPdf).toList();
+        appendAttachments(pdf, attachmentsToAppend);
         try (var ze = new ZUGFeRDExporterFromA3()) {
             ze.setProfile(Profiles.getByName("XRechnung"));
             ze.load(pdf.toString());
@@ -338,6 +344,33 @@ public class NewInvoice implements Callable<Integer> {
             var result = new StreamResult(os);
             transformer.transform(new StreamSource(new ByteArrayInputStream(xml)), result);
             return os.toByteArray();
+        }
+    }
+
+    void appendAttachments(Path pdf, List<Attachment> attachments) throws IOException {
+        var tempPdf = Files.createTempFile("invoice-", ".pdf");
+        var merger = new PDFMergerUtility();
+        try {
+            merger.setDestinationFileName(tempPdf.toString());
+            merger.addSource(pdf.toFile());
+            attachments.stream()
+                    .map(Attachment::getFilename)
+                    .forEach(f -> {
+                        try {
+                            merger.addSource(f);
+                        } catch (FileNotFoundException e) {
+                            throw new IllegalStateException(e);
+                        }
+                    });
+            merger.mergeDocuments(null);
+            Files.move(tempPdf, pdf, StandardCopyOption.ATOMIC_MOVE);
+        } catch (IllegalStateException e) {
+            if (e.getCause() instanceof IOException ex) {
+                throw ex;
+            }
+            throw e;
+        } finally {
+            Files.deleteIfExists(tempPdf);
         }
     }
 
