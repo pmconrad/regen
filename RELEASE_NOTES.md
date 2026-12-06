@@ -3,6 +3,7 @@
 ## 0.2.0
 
 * Default attachment type is now "Supplement"
+* Added "cancel" subcommand
 
 ### Changes to YAML file contents!!!
 

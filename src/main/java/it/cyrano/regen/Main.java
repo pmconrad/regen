@@ -17,6 +17,7 @@
  */
 package it.cyrano.regen;
 
+import it.cyrano.regen.command.Cancellation;
 import it.cyrano.regen.command.NewInvoice;
 import picocli.CommandLine;
 
@@ -24,6 +25,7 @@ import picocli.CommandLine;
                      description = "CLI tool for generating machine- and human-readable documents conforming to the ZugFERD standard",
                      mixinStandardHelpOptions = true, versionProvider = MyVersionProvider.class,
                      subcommands = {
+                         Cancellation.class,
                          NewInvoice.class
                      })
 public class Main {

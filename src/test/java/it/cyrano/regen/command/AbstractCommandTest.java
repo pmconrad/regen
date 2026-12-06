@@ -26,7 +26,7 @@ import java.nio.file.Paths;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class NewInvoiceTest {
+class AbstractCommandTest {
     @Test
     void testTransform() throws IOException, TransformerException {
         var xml = new Cancellation().transform("<?xml version=\"1.0\"?><rsm:CrossIndustryInvoice xmlns:rsm=\"urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100\"/>".getBytes(StandardCharsets.UTF_8),
