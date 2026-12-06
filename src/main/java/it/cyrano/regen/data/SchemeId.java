@@ -21,11 +21,13 @@ import lombok.Getter;
 import lombok.Setter;
 import org.mustangproject.SchemedID;
 
+import javax.annotation.Nullable;
+
 @Getter
 @Setter
 public class SchemeId {
-    private String scheme;
-    private String id;
+    @Nullable private String scheme;
+    @Nullable private String id;
 
     public SchemedID get() {
         return new SchemedID(scheme, id);

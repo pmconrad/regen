@@ -21,28 +21,29 @@ import lombok.Getter;
 import lombok.Setter;
 import org.mustangproject.DirectDebit;
 
+import javax.annotation.Nullable;
 import java.util.List;
 
 @Getter
 @Setter
 public class TradeParty {
-    private String ID;
-    private SchemeId globalID;
-    private LegalOrganization legalOrganisation;
-    private String name;
-    private Contact contact;
-    private String eMail;
-    private String street;
-    private String additionalAddress;
-    private String additionalAddressExtension;
-    private String country;
-    private String ZIP;
-    private String location;
-    private String taxID;
-    private String VATID;
-    private List<BankDetails> banks;
-    private List<DirectDebit> debitDetails;
-    private SchemeId uriUniversalCommunicationId;
+    @Nullable private String ID;
+    @Nullable private SchemeId globalID;
+    @Nullable private LegalOrganization legalOrganisation;
+    @Nullable private String name;
+    @Nullable private Contact contact;
+    @Nullable private String eMail;
+    @Nullable private String street;
+    @Nullable private String additionalAddress;
+    @Nullable private String additionalAddressExtension;
+    @Nullable private String country;
+    @Nullable private String ZIP;
+    @Nullable private String location;
+    @Nullable private String taxID;
+    @Nullable private String VATID;
+    @Nullable private List<BankDetails> banks;
+    @Nullable private List<DirectDebit> debitDetails;
+    @Nullable private SchemeId uriUniversalCommunicationId;
 
     public org.mustangproject.TradeParty get() {
         var party = new org.mustangproject.TradeParty();

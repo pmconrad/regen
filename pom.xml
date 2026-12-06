@@ -185,6 +185,11 @@
             <version>${logback-journal.version}</version>
             <scope>runtime</scope>
         </dependency>
+        <dependency>
+            <groupId>org.jspecify</groupId>
+            <artifactId>jspecify</artifactId>
+            <version>1.0.0</version>
+        </dependency>
 
         <!-- mustang runtime dependencies -->
         <dependency>

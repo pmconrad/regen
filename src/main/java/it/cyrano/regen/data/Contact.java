@@ -1,4 +1,4 @@
-/* (C) 2024 Peter Conrad <conrad@quisquis.de>
+/* (C) 2024,2026 Peter Conrad <conrad@quisquis.de>
  *
  * This file is part of ReGen.
  *
@@ -20,17 +20,19 @@ package it.cyrano.regen.data;
 import lombok.Getter;
 import lombok.Setter;
 
+import javax.annotation.Nullable;
+
 @Getter
 @Setter
 public class Contact {
-    private String name;
-    private String street;
-    private String country;
-    private String ZIP;
-    private String location;
-    private String eMail;
-    private String phone;
-    private String fax;
+    @Nullable private String name;
+    @Nullable private String street;
+    @Nullable private String country;
+    @Nullable private String ZIP;
+    @Nullable private String location;
+    @Nullable private String eMail;
+    @Nullable private String phone;
+    @Nullable private String fax;
 
     public org.mustangproject.Contact get() {
         var contact = new org.mustangproject.Contact();

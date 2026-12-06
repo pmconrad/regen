@@ -21,11 +21,13 @@ import lombok.Getter;
 import lombok.Setter;
 import org.mustangproject.LegalOrganisation;
 
+import javax.annotation.Nullable;
+
 @Getter
 @Setter
 public class LegalOrganization {
-    private SchemeId schemedId;
-    private String tradingBusinessName;
+    @Nullable private SchemeId schemedId;
+    @Nullable private String tradingBusinessName;
 
     public LegalOrganisation get() {
         return new LegalOrganisation(schemedId == null ? null : schemedId.get(), tradingBusinessName);

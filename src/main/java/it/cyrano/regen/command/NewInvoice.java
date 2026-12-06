@@ -30,6 +30,7 @@ import org.mustangproject.Item;
 import org.mustangproject.ZUGFeRD.*;
 import picocli.CommandLine;
 
+import javax.annotation.Nullable;
 import javax.xml.XMLConstants;
 import javax.xml.transform.TransformerException;
 import javax.xml.transform.TransformerFactory;
@@ -60,18 +61,18 @@ public class NewInvoice implements Callable<Integer> {
 
     static class Due {
         @CommandLine.Option(names = { "-pu", "--payable-until" }, description = "Due date")
-        LocalDate dueDate;
+        @Nullable LocalDate dueDate;
 
         @CommandLine.Option(names = { "-pw", "--payable-within" }, description = "Due after this many days")
-        Integer dueDays;
+        @Nullable Integer dueDays;
     }
 
     static class ItemPrice {
         @CommandLine.Option(names = { "-in", "--net-price" }, description = "Item's net price")
-        BigDecimal net;
+        @Nullable BigDecimal net;
 
         @CommandLine.Option(names = { "-ig", "--gross-price" }, description = "Item's gross price")
-        BigDecimal gross;
+        @Nullable BigDecimal gross;
     }
 
     static class InvoiceItem {
@@ -79,7 +80,7 @@ public class NewInvoice implements Callable<Integer> {
         String product;
 
         @CommandLine.ArgGroup
-        ItemPrice price;
+        @Nullable ItemPrice price;
 
         @CommandLine.Option(names = { "-iq", "--quantity" }, description = "Item's quantity", required = true)
         BigDecimal quantity;
@@ -91,11 +92,11 @@ public class NewInvoice implements Callable<Integer> {
         String filename;
 
         @CommandLine.Option(names = { "-at", "--attachment-type" }, description = "Attachment mime type")
-        String mimeType;
+        @Nullable String mimeType;
 
         @CommandLine.Option(names = { "-ar", "--attachment-relation" }, defaultValue = "Supplement",
                             description = "Attachment relation")
-        String relation;
+        @Nullable String relation;
 
         @CommandLine.Option(names = { "-A", "--attach-as-pdf" }, description = "Also append the attachment to the invoice PDF instead of only embedding it")
         boolean attachAsPdf;
@@ -112,7 +113,7 @@ public class NewInvoice implements Callable<Integer> {
 
     @CommandLine.Option(names = { "-N", "--invoice-number" },
                         description = "Invoice number, defaults to invoice date in YYYY-MM-DD format")
-    String number;
+    @Nullable String number;
 
     @CommandLine.Option(names = { "-P", "--products" }, required = true,
                         description = "Filename of products database (in yaml format)")
@@ -120,7 +121,7 @@ public class NewInvoice implements Callable<Integer> {
 
     @CommandLine.Option(names = { "-D", "--invoice-date" },
                         description = "Invoice date, default: today")
-    LocalDate invoiceDate;
+    @Nullable LocalDate invoiceDate;
 
     @CommandLine.ArgGroup(multiplicity = "1")
     Due dueDate;
@@ -138,14 +139,14 @@ public class NewInvoice implements Callable<Integer> {
     String recipient;
 
     @CommandLine.ArgGroup(multiplicity = "1..", exclusive = false)
-    List<InvoiceItem> items;
+    @Nullable List<InvoiceItem> items;
 
     @CommandLine.ArgGroup(multiplicity = "0..", exclusive = false)
-    List<Attachment> attachments;
+    @Nullable List<Attachment> attachments;
 
     @CommandLine.Option(names = { "-X", "--xsl" },
                         description = "Filename containing stylesheet to preprocess the generated XML before calling the external PDF generator program")
-    String stylesheet;
+    @Nullable String stylesheet;
 
     @CommandLine.Option(names = { "-G", "--generator" }, required = true,
                         description = "Path to a program that reads (preprocessed) input on stdin and writes a PDF invoice to stdout")
@@ -166,6 +167,7 @@ public class NewInvoice implements Callable<Integer> {
     }
 
     Invoice generateInvoice(Map<String, Product> products) throws IOException, ParseException {
+        if (items == null || items.isEmpty()) { throw new IllegalStateException("no items given, can't create an empty invoice"); }
         var invoice = new Invoice();
         invoice.setCurrency(currency);
         if (invoiceDate == null) { invoiceDate = LocalDate.now(); }
@@ -173,40 +175,25 @@ public class NewInvoice implements Callable<Integer> {
         addDeliveryDate(invoice);
         if (dueDate.dueDate != null) {
             invoice.setDueDate(toDate(dueDate.dueDate));
-        } else {
+        } else if (dueDate.dueDays != null) {
             Calendar cal = new GregorianCalendar();
             cal.setTime(toDate(invoiceDate));
             cal.add(Calendar.DAY_OF_MONTH, dueDate.dueDays);
             invoice.setDueDate(cal.getTime());
+        } else {
+            throw new IllegalStateException("dueDate has not been set");
         }
-        invoice.setNumber(number != null ? number : generateInvoiceNumber());
+        invoice.setNumber(number != null ? number : generateInvoiceNumber(invoiceDate));
         invoice.setSender(YamlHelper.read(sender, TradeParty.class).get());
         invoice.setRecipient(YamlHelper.read(recipient, TradeParty.class).get());
         invoice.setReferenceNumber(reference);
-
-        for (var item : items) {
-            var product = products.get(item.product);
-            if (product == null) {
-                throw new IllegalArgumentException("Unknown product ID in item: " + item.product);
-            }
-            var invoiceItem = new Item();
-            invoiceItem.setProduct(product.get());
-            if (item.price != null && item.price.net != null) {
-                invoiceItem.setPrice(item.price.net);
-            } else if (item.price != null && item.price.gross != null) {
-                invoiceItem.setGrossPrice(item.price.gross);
-            } else if (product.getNetPricePerUnit() != null) {
-                invoiceItem.setPrice(product.getNetPricePerUnit());
-            } else if (product.getGrossPricePerUnit() != null) {
-                invoiceItem.setGrossPrice(product.getGrossPricePerUnit());
-            }
-            invoiceItem.setQuantity(item.quantity);
-            invoice.addItem(invoiceItem);
-        }
+        items.stream()
+                .map(item -> toItem(item, products.get(item.product)))
+                .forEach(invoice::addItem);
         return invoice;
     }
 
-    String generateInvoiceNumber() {
+    String generateInvoiceNumber(LocalDate invoiceDate) {
         return dateFormat.format(toDate(invoiceDate));
     }
 
@@ -257,13 +244,33 @@ public class NewInvoice implements Callable<Integer> {
         invoice.setDetailedDeliveryPeriod(start.getTime(), end.getTime());
     }
 
+    Item toItem(NewInvoice.InvoiceItem item, @Nullable Product product) {
+        if (product == null) {
+            throw new IllegalArgumentException("Unknown product ID in item: " + item.product);
+        }
+        var invoiceItem = new Item();
+        invoiceItem.setProduct(product.get());
+        if (item.price != null && item.price.net != null) {
+            invoiceItem.setPrice(item.price.net);
+        } else if (item.price != null && item.price.gross != null) {
+            invoiceItem.setGrossPrice(item.price.gross);
+        } else if (product.getNetPricePerUnit() != null) {
+            invoiceItem.setPrice(product.getNetPricePerUnit());
+        } else if (product.getGrossPricePerUnit() != null) {
+            invoiceItem.setGrossPrice(product.getGrossPricePerUnit());
+        }
+        invoiceItem.setQuantity(item.quantity);
+        return invoiceItem;
+    }
+
     Path generateZugferdPdf(Invoice invoice) throws IOException, TransformerException {
         var xml = generateXml(invoice);
-        if (stylesheet != null) {
-            xml = transform(xml);
-        }
+        xml = transform(xml);
         var pdf = generatePdf(xml);
-        var attachmentsToAppend = attachments.stream().filter(a -> a.attachAsPdf).toList();
+        List<Attachment> attachmentsToAppend = (attachments == null ? Collections.emptyList()
+                                                                    : attachments.stream()
+                                                                                 .filter(a -> a.attachAsPdf)
+                                                                                 .toList());
         appendAttachments(pdf, attachmentsToAppend);
         try (var ze = new ZUGFeRDExporterFromA3()) {
             ze.setProfile(Profiles.getByName("XRechnung"));
@@ -333,6 +340,7 @@ public class NewInvoice implements Callable<Integer> {
     }
 
     byte[] transform(byte[] xml) throws TransformerException, IOException {
+        if (stylesheet == null) return xml;
         var xslt = new StreamSource(new File(stylesheet));
         var transformerFactory = TransformerFactory.newDefaultInstance();
         transformerFactory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
