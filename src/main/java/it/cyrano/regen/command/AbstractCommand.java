@@ -66,8 +66,10 @@ public abstract class AbstractCommand implements Callable<Integer> {
 
         @CommandLine.Option(names = { "-A", "--attach-as-pdf" }, description = "Also append the attachment to the invoice PDF instead of only embedding it")
         boolean attachAsPdf;
-
     }
+
+    @CommandLine.Option(names = { "--TEST-I_KNOW_WHAT_IM_DOING" }, hidden = true)
+    boolean testOnly;
 
     Date toDate(LocalDate date) {
         var time = date.atTime(LocalTime.MIDNIGHT);
@@ -80,6 +82,7 @@ public abstract class AbstractCommand implements Callable<Integer> {
 
     Path generateZugferdPdf(Invoice invoice, @Nullable List<Attachment> attachments, @Nullable Path stylesheet, Path generator)
             throws IOException, TransformerException {
+        if (testOnly) { invoice.setTestIndicator(); }
         var xml = generateXml(invoice);
         xml = transform(xml, stylesheet);
         var pdf = generatePdf(xml, generator);
@@ -89,7 +92,7 @@ public abstract class AbstractCommand implements Callable<Integer> {
                 .toList());
         appendAttachments(pdf, attachmentsToAppend);
         try (var ze = new ZUGFeRDExporterFromA3()) {
-            ze.setProfile(Profiles.getByName("XRechnung"));
+            ze.setProfile(Profiles.getByName(testOnly ? "Extended" : "XRechnung"));
             ze.load(pdf.toString());
             ze.setProducer("ReGen");
             ze.setCreator(System.getProperty("user.name"));
