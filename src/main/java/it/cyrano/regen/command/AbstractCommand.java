@@ -68,6 +68,9 @@ public abstract class AbstractCommand implements Callable<Integer> {
         boolean attachAsPdf;
     }
 
+    @CommandLine.Option(names = { "-R", "--reference-number" }, description = "Reference number (aka Leitweg-ID)", defaultValue = "-")
+    String reference;
+
     @CommandLine.Option(names = { "--TEST-I_KNOW_WHAT_IM_DOING" }, hidden = true)
     boolean testOnly;
 

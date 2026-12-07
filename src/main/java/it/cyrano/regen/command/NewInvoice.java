@@ -71,10 +71,6 @@ public class NewInvoice extends AbstractCommand {
                         description = "Currency for all amounts")
     String currency;
 
-    @CommandLine.Option(names = { "-R", "--reference-number" }, required = true,
-                        description = "Reference number (aka Leitweg-ID)")
-    String reference;
-
     @CommandLine.Option(names = { "-N", "--invoice-number" },
                         description = "Invoice number, defaults to invoice date in YYYY-MM-DD format")
     @Nullable String number;

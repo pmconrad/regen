@@ -4,6 +4,7 @@
 
 * Default attachment type is now "Supplement"
 * Added "cancel" subcommand
+* Reference number now defaults to "-"
 
 ### Changes to YAML file contents!!!
 

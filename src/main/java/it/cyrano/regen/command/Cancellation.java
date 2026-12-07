@@ -39,9 +39,6 @@ import java.util.List;
 @Slf4j
 public class Cancellation extends AbstractCommand {
 
-    @CommandLine.Option(names = { "-R", "--reference-number" }, description = "Reference number (aka Leitweg-ID)")
-    @Nullable String reference;
-
     @CommandLine.Option(names = { "-N", "--invoice-number" },
             description = "Invoice (cancellation) number, defaults to cancellation date in YYYY-MM-DD format")
     @Nullable String number;
@@ -87,6 +84,6 @@ public class Cancellation extends AbstractCommand {
         invoice.getInvoiceReferencedDocuments().get(0).setFormattedIssueDateTime(invoice.getIssueDate());
         invoice.setIssueDate(toDate(cancellationDate));
         invoice.setNumber(number != null ? number : generateInvoiceNumber(cancellationDate));
-        if (reference != null) { invoice.setReferenceNumber(reference); }
+        invoice.setReferenceNumber(reference);
     }
 }
