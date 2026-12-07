@@ -1,4 +1,4 @@
-/* (C) 2024 Peter Conrad <conrad@quisquis.de>
+/* (C) 2024,2026 Peter Conrad <conrad@quisquis.de>
  *
  * This file is part of ReGen.
  *
@@ -20,23 +20,24 @@ package it.cyrano.regen.data;
 import lombok.Getter;
 import lombok.Setter;
 
+import javax.annotation.Nullable;
 import java.math.BigDecimal;
 
 @Getter
 @Setter
 public class Product {
-    private String name;
-    private String description;
-    private String unit;
-    private String sellerAssignedID;
-    private String buyerAssignedID;
-    private SchemeId globalID;
-    private BigDecimal VATPercent;
-    private boolean reverseCharge;
-    private boolean intraCommunitySupply;
+    @Nullable private String name;
+    @Nullable private String description;
+    @Nullable private String unit;
+    @Nullable private String sellerAssignedID;
+    @Nullable private String buyerAssignedID;
+    @Nullable private SchemeId globalID;
+    @Nullable private BigDecimal VATPercent;
+    @Nullable private boolean reverseCharge;
+    @Nullable private boolean intraCommunitySupply;
 
-    private BigDecimal netPricePerUnit;
-    private BigDecimal grossPricePerUnit;
+    @Nullable private BigDecimal netPricePerUnit;
+    @Nullable private BigDecimal grossPricePerUnit;
 
     public org.mustangproject.Product get() {
         var prod = new org.mustangproject.Product();

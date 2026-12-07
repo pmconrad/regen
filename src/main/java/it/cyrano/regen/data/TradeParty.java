@@ -1,4 +1,4 @@
-/* (C) 2024 Peter Conrad <conrad@quisquis.de>
+/* (C) 2024,2026 Peter Conrad <conrad@quisquis.de>
  *
  * This file is part of ReGen.
  *
@@ -19,35 +19,37 @@ package it.cyrano.regen.data;
 
 import lombok.Getter;
 import lombok.Setter;
+import org.mustangproject.DirectDebit;
 
+import javax.annotation.Nullable;
 import java.util.List;
 
 @Getter
 @Setter
 public class TradeParty {
-    private String ID;
-    private SchemeId globalID;
-    private SchemeId legalOrganisation;
-    private String name;
-    private Contact contact;
-    private String eMail;
-    private String street;
-    private String additionalAddress;
-    private String additionalAddressExtension;
-    private String country;
-    private String ZIP;
-    private String location;
-    private String taxID;
-    private String VATID;
-    private List<BankDetails> banks;
-    private List<DebitDetail> debitDetails;
-    private SchemeId uriUniversalCommunication;
+    @Nullable private String ID;
+    @Nullable private SchemeId globalID;
+    @Nullable private LegalOrganization legalOrganisation;
+    @Nullable private String name;
+    @Nullable private Contact contact;
+    @Nullable private String eMail;
+    @Nullable private String street;
+    @Nullable private String additionalAddress;
+    @Nullable private String additionalAddressExtension;
+    @Nullable private String country;
+    @Nullable private String ZIP;
+    @Nullable private String location;
+    @Nullable private String taxID;
+    @Nullable private String VATID;
+    @Nullable private List<BankDetails> banks;
+    @Nullable private List<DirectDebit> debitDetails;
+    @Nullable private SchemeId uriUniversalCommunicationId;
 
     public org.mustangproject.TradeParty get() {
         var party = new org.mustangproject.TradeParty();
         party.setID(ID);
         if (globalID != null) { party.addGlobalID(globalID.get()); }
-        if (legalOrganisation != null) { party.setLegalOrganisation(legalOrganisation.getOrg()); }
+        if (legalOrganisation != null) { party.setLegalOrganisation(legalOrganisation.get()); }
         party.setName(name);
         if (contact != null) { party.setContact(contact.get()); }
         party.setEmail(eMail);
@@ -59,7 +61,7 @@ public class TradeParty {
         party.setLocation(location);
         if (taxID != null) { party.addTaxID(taxID); }
         if (VATID != null) { party.addVATID(VATID); }
-        if (uriUniversalCommunication != null) { party.addUriUniversalCommunicationID(uriUniversalCommunication.get()); }
+        if (uriUniversalCommunicationId != null) { party.addUriUniversalCommunicationID(uriUniversalCommunicationId.get()); }
         if (banks != null) { banks.stream().map(BankDetails::get).forEach(party::addBankDetails); }
         if (debitDetails != null) { debitDetails.forEach(party::addDebitDetails); }
         return party;

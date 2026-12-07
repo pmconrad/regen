@@ -1,4 +1,4 @@
-/* (C) 2024 Peter Conrad <conrad@quisquis.de>
+/* (C) 2024,2026 Peter Conrad <conrad@quisquis.de>
  *
  * This file is part of ReGen.
  *
@@ -23,21 +23,21 @@ import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.util.HashMap;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class YamlHelperTest {
+class YamlHelperTest {
     @Test
-    public void testReadSeller() throws IOException {
+    void testReadSeller() throws IOException {
         var seller = YamlHelper.read("src/test/resources/seller.yaml", TradeParty.class).get();
         assertEquals("ww", seller.getID());
         assertEquals("1", seller.getGlobalIDScheme());
         assertEquals("x", seller.getGlobalID());
         assertNotNull(seller.getLegalOrganisation());
-        assertEquals("2", seller.getLegalOrganisation().getSchemeID());
-        assertEquals("y", seller.getLegalOrganisation().getID());
+        assertNotNull(seller.getLegalOrganisation().getSchemedID());
+        assertEquals("2", seller.getLegalOrganisation().getSchemedID().getScheme());
+        assertEquals("y", seller.getLegalOrganisation().getSchemedID().getID());
+        assertEquals("Wundervoll GmbH", seller.getLegalOrganisation().getTradingBusinessName());
         assertEquals("EM", seller.getUriUniversalCommunicationIDScheme());
         assertEquals("wunder@example.com", seller.getUriUniversalCommunicationID());
         assertEquals("Wunder Ltd.", seller.getName());
@@ -72,7 +72,7 @@ public class YamlHelperTest {
     }
 
     @Test
-    public void testReadBuyer() throws IOException {
+    void testReadBuyer() throws IOException {
         var buyer = YamlHelper.read("src/test/resources/buyer.yaml", TradeParty.class).get();
         assertEquals("ww", buyer.getID());
         assertEquals("3", buyer.getUriUniversalCommunicationIDScheme());
@@ -105,20 +105,13 @@ public class YamlHelperTest {
     }
 
     @Test
-    public void testReadProducts() throws IOException {
-        var map = new HashMap<String, Product>();
-        var _map = YamlHelper.read("src/test/resources/products.yaml", HashMap.class);
-        for (var _e : _map.entrySet()) {
-            var e = (Map.Entry) _e;
-            assertInstanceOf(String.class, e.getKey());
-            assertInstanceOf(Product.class, e.getValue());
-            map.put((String) e.getKey(), ((Product) e.getValue()));
-        }
+    void testReadProducts() throws IOException {
+        var map = YamlHelper.readMap("src/test/resources/products.yaml", Product.class);
         assertEquals(3, map.size());
 
-        var _prod = map.get("0815");
-        assertNotNull(_prod);
-        var prod = _prod.get();
+        var yamlProduct = map.get("0815");
+        assertNotNull(yamlProduct);
+        var prod = yamlProduct.get();
         assertEquals("buyer-1", prod.getBuyerAssignedID());
         assertEquals("Softwareentwicklung", prod.getName());
         assertEquals("HUR", prod.getUnit());
@@ -127,15 +120,15 @@ public class YamlHelperTest {
         assertEquals("0815", prod.getSellerAssignedID());
         assertEquals(BigDecimal.valueOf(0), prod.getVATPercent());
         assertEquals("AE", prod.getTaxCategoryCode());
-        assertEquals("Reverse Charge", prod.getTaxExemptionReason());
+        assertEquals("Reverse charge", prod.getTaxExemptionReason());
         assertTrue(prod.isReverseCharge());
         assertFalse(prod.isIntraCommunitySupply());
-        assertEquals(new BigDecimal("11.25"), _prod.getNetPricePerUnit());
-        assertNull(_prod.getGrossPricePerUnit());
+        assertEquals(new BigDecimal("11.25"), yamlProduct.getNetPricePerUnit());
+        assertNull(yamlProduct.getGrossPricePerUnit());
 
-        _prod = map.get("0816");
-        assertNotNull(_prod);
-        prod = _prod.get();
+        yamlProduct = map.get("0816");
+        assertNotNull(yamlProduct);
+        prod = yamlProduct.get();
         assertEquals("Delikatess-Fleischwurst", prod.getDescription());
         assertEquals("buyer-2", prod.getBuyerAssignedID());
         assertEquals("Fleischwurst", prod.getName());
@@ -147,12 +140,12 @@ public class YamlHelperTest {
         assertEquals("S", prod.getTaxCategoryCode());
         assertFalse(prod.isReverseCharge());
         assertFalse(prod.isIntraCommunitySupply());
-        assertNull(_prod.getNetPricePerUnit());
-        assertEquals(new BigDecimal("12.25"), _prod.getGrossPricePerUnit());
+        assertNull(yamlProduct.getNetPricePerUnit());
+        assertEquals(new BigDecimal("12.25"), yamlProduct.getGrossPricePerUnit());
 
-        _prod = map.get("0817");
-        assertNotNull(_prod);
-        prod = _prod.get();
+        yamlProduct = map.get("0817");
+        assertNotNull(yamlProduct);
+        prod = yamlProduct.get();
         assertEquals("Orangensaft, frisch gepresst", prod.getDescription());
         assertNull(prod.getBuyerAssignedID());
         assertEquals("O-Saft", prod.getName());
@@ -164,7 +157,7 @@ public class YamlHelperTest {
         assertEquals("S", prod.getTaxCategoryCode());
         assertFalse(prod.isReverseCharge());
         assertFalse(prod.isIntraCommunitySupply());
-        assertNull(_prod.getNetPricePerUnit());
-        assertNull(_prod.getGrossPricePerUnit());
+        assertNull(yamlProduct.getNetPricePerUnit());
+        assertNull(yamlProduct.getGrossPricePerUnit());
     }
 }

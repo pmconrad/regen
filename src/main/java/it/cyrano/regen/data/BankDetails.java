@@ -1,4 +1,4 @@
-/* (C) 2024 Peter Conrad <conrad@quisquis.de>
+/* (C) 2024,2026 Peter Conrad <conrad@quisquis.de>
  *
  * This file is part of ReGen.
  *
@@ -20,12 +20,14 @@ package it.cyrano.regen.data;
 import lombok.Getter;
 import lombok.Setter;
 
+import javax.annotation.Nullable;
+
 @Getter
 @Setter
 public class BankDetails {
-    private String accountName;
-    private String IBAN;
-    private String BIC;
+    @Nullable private String accountName;
+    @Nullable private String IBAN;
+    @Nullable private String BIC;
 
     public org.mustangproject.BankDetails get() {
         var details = new org.mustangproject.BankDetails(IBAN, BIC);
